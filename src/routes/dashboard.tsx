@@ -10,6 +10,12 @@ import { BlocksSection, Lbl } from "./day.js";
 // Local calendar date (server TZ), not UTC.
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+const LiveDesc = ({ v }: { v: Decimal }) => (
+  <div class={`stat-desc ${v.gt(0) ? "text-success" : v.lt(0) ? "text-error" : ""}`}>
+    <span class="animate-pulse">●</span> {formatHM(v, true)} {t("dash.live")}
+  </div>
+);
+
 export const dashboardRoutes = new Hono();
 
 dashboardRoutes.get("/", async (c) => {
@@ -28,6 +34,12 @@ dashboardRoutes.get("/", async (c) => {
   const nowT = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
   const todayActual = dayActualHours(toBlocks({ blocks }).map((b) => ({ ...b, end: b.end ?? nowT })));
   const todaySaldo = (todayActual ?? new Decimal(0)).minus(target);
+  // Settled values count closed blocks only; a day with just a running block stays out (like the total).
+  const isRunning = blocks.some((b) => !b.endTime);
+  const closedActual = dayActualHours(toBlocks({ blocks: blocks.filter((b) => b.endTime) }).map((b) => ({ ...b })));
+  const hasClosed = blocks.some((b) => b.endTime);
+  const closedSaldo = hasClosed ? closedActual!.minus(target) : null;
+  const liveTotal = total.minus(closedSaldo ?? 0).plus(todaySaldo);
   const todayBreak = blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0));
   const cls = (v: Decimal) => (v.gt(0) ? "text-success" : v.lt(0) ? "text-error" : "");
 
@@ -37,10 +49,12 @@ dashboardRoutes.get("/", async (c) => {
         <div class="stat">
           <div class="stat-title">{t("dash.running")}</div>
           <div class={`stat-value ${total.gt(0) ? "text-success" : total.lt(0) ? "text-error" : ""}`}>{formatHM(total, true)}</div>
+          {isRunning && <LiveDesc v={liveTotal} />}
         </div>
         <div class="stat">
           <div class="stat-title">{t("dash.todaySaldo")}</div>
-          <div class={`stat-value ${cls(todaySaldo)}`}>{formatHM(todaySaldo, true)}</div>
+          <div class={`stat-value ${cls(closedSaldo ?? new Decimal(0))}`}>{closedSaldo ? formatHM(closedSaldo, true) : "—"}</div>
+          {isRunning && <LiveDesc v={todaySaldo} />}
         </div>
         <div class="stat">
           <div class="stat-title">{t("actual")}</div>

@@ -168,6 +168,32 @@ describe("dashboard", () => {
   });
 });
 
+describe("dashboard live saldo", () => {
+  it("shows settled values plus a live line only with a running block", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 4, 4, 12, 0, 0));
+    try {
+      vi.mocked(q.getTotalSaldo).mockResolvedValue(new Decimal("1")); // settled: 1h
+      const withBlocks = (blocks: { startTime: string; endTime: string | null }[]) => {
+        const d = day("2026-05-04", "00:00:00", null, "0", "8.00");
+        return { ...d, blocks: blocks.map((b, i) => ({ ...d.blocks[0]!, id: `b${i}`, sortOrder: i, ...b })) };
+      };
+      // closed 06:00-10:00 (4h) + running 11:00 (1h so far): day settled -4h, live -3h, total live 2h
+      vi.mocked(q.getDay).mockResolvedValue(withBlocks([{ startTime: "06:00:00", endTime: "10:00:00" }, { startTime: "11:00:00", endTime: null }]));
+      let html = await (await app.request("/")).text();
+      expect(html).toContain("-04:00");
+      expect(html).toContain("-03:00 running");
+      expect(html).toContain("+02:00 running");
+      // no running block: no live line
+      vi.mocked(q.getDay).mockResolvedValue(withBlocks([{ startTime: "06:00:00", endTime: "10:00:00" }]));
+      html = await (await app.request("/")).text();
+      expect(html).not.toContain("●");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("history", () => {
   it("ignores invalid filters and paginates", async () => {
     vi.mocked(q.getPage).mockResolvedValue({ days: [day("2026-05-11", "08:00:00", "17:00:00")], total: 120 });
