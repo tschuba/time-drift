@@ -6,8 +6,6 @@ Personal working-hours tracker (replaces an Excel "Zeitkonto"). Log clock-in/out
 
 Node 24 · [Hono](https://hono.dev) (JSX) · [HTMX](https://htmx.org) · Tailwind 4 + daisyUI · PostgreSQL 16 · Drizzle ORM · Vitest
 
-The previous Rust/Axum implementation lives in [`legacy/`](legacy/) for reference.
-
 ## Pages
 
 | Route | |
