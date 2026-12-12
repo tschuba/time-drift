@@ -65,3 +65,10 @@ export function formatHM(h: Decimal.Value, signed = false): string {
   const hm = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   return !signed ? hm : m === 0 ? `±${hm}` : `${d.lt(0) ? "-" : "+"}${hm}`;
 }
+
+/** Break length as duration: "30m", "1h", or "1:10" for non-full hours above 1h. */
+export function formatBreak(h: Decimal.Value): string {
+  const m = new Decimal(h).abs().mul(60).toDecimalPlaces(0).toNumber();
+  if (m < 60) return `${m}m`;
+  return m % 60 === 0 ? `${m / 60}h` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+}
