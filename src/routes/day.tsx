@@ -6,7 +6,7 @@ import { Ico } from "../components/icons.js";
 import { ErrorPage, Layout } from "../components/layout.js";
 import { addBlock, deleteBlock, deleteDay, getDay, saveEntry, updateBlock, type BlockInput, type BlockRow } from "../db/queries.js";
 import { dateLong, t, weekday as weekdayName } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, defaultTargetHours, formatHM, parseTimeInput } from "../lib/time.js";
+import {dailySaldo, dayActualHours, defaultTargetHours, formatBreak, formatHM, parseTimeInput } from "../lib/time.js";
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 export const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
@@ -53,11 +53,11 @@ const Timeline = ({ date, blocks }: { date: string; blocks: BlockRow[] }) => {
               hx-on--before-request={`if(document.querySelector('#block-editor form[hx-post$="/block/${b.id}"]')){event.preventDefault();htmx.ajax('GET','/day/${date}/block-form',{target:'#block-editor',swap:'innerHTML'})}`}
               class={`@container absolute top-1 bottom-1 rounded-field bg-primary text-primary-content text-xs px-1 overflow-hidden whitespace-nowrap hover:brightness-110 focus-visible:outline`}
               style={`left:${pct(s)}%;width:${pct(end - s + lo)}%;${e === null ? "background-image:repeating-linear-gradient(45deg,transparent 0 6px,rgb(255 255 255/.25) 6px 12px)" : ""}`}
-              title={`${hhmm(b.startTime)} – ${e === null ? t("day.running") : hhmm(b.endTime)} · ${dur}${Number(b.breakHours) > 0 ? ` · ${t("day.breakShown", { h: num(b.breakHours) })}` : ""}`}>
+              title={`${hhmm(b.startTime)} – ${e === null ? t("day.running") : hhmm(b.endTime)} · ${dur}${Number(b.breakHours) > 0 ? ` · ${t("day.breakShown", { h: formatBreak(b.breakHours) })}` : ""}`}>
               {/* Detail by segment width: range + duration, then duration only, then nothing. */}
               <span class="hidden @[9rem]:inline">{hhmm(b.startTime)}–{e === null ? <span data-running class="badge badge-warning badge-sm font-bold uppercase gap-1 align-middle"><span class="inline-block size-1.5 rounded-full bg-current animate-pulse" />{t("day.running")}</span> : hhmm(b.endTime)} · </span>
               <span class="hidden @[3rem]:inline font-semibold">{dur}</span>
-              {Number(b.breakHours) > 0 && <span class="hidden @[14rem]:inline"> · {t("day.breakShown", { h: num(b.breakHours) })}</span>}
+              {Number(b.breakHours) > 0 && <span class="hidden @[14rem]:inline"> · {t("day.breakShown", { h: formatBreak(b.breakHours) })}</span>}
             </button>
           );
         })}
@@ -238,7 +238,7 @@ dayRoutes.get("/day/:date", async (c) => {
         </div>
         <div class="stat">
           <div class="stat-title">{t("dash.todayBreak")}</div>
-          <div class="stat-value">{formatHM(blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0)))}</div>
+          <div class="stat-value">{formatBreak(blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0)))}</div>
         </div>
       </div>
       <div class="card bg-base-200 p-4 space-y-4">

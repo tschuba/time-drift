@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { Layout, SaldoBadge } from "../components/layout.js";
 import { getDay, getRange, getTotalSaldo } from "../db/queries.js";
 import { dateLong, dateShort, t, weekday } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, defaultTargetHours, formatHM } from "../lib/time.js";
+import {dailySaldo, dayActualHours, defaultTargetHours, formatBreak, formatHM } from "../lib/time.js";
 import { Ico } from "../components/icons.js";
 import { BlocksSection, Lbl } from "./day.js";
 
@@ -62,7 +62,7 @@ dashboardRoutes.get("/", async (c) => {
         </div>
         <div class="stat">
           <div class="stat-title">{t("dash.todayBreak")}</div>
-          <div class="stat-value">{formatHM(todayBreak)}</div>
+          <div class="stat-value">{formatBreak(todayBreak)}</div>
         </div>
       </div>
 
