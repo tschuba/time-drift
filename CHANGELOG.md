@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/tschuba/time-drift/compare/v0.12.0...v0.13.0) (2026-12-12)
+
+
+### Features
+
+* **day:** show break as duration (30m, 1h, 1:10) ([#45](https://github.com/tschuba/time-drift/issues/45)) ([ceb51d7](https://github.com/tschuba/time-drift/commit/ceb51d78e15b2f73bed7d26071ec71fd2affa404))
+
 ## [0.12.0](https://github.com/tschuba/time-drift/compare/v0.11.0...v0.12.0) (2026-12-09)
 
 
