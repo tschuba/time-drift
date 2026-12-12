@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/tschuba/time-drift/compare/v0.11.0...v0.12.0) (2026-12-09)
+
+
+### Features
+
+* **dashboard:** show settled saldo with live running-block line ([#42](https://github.com/tschuba/time-drift/issues/42)) ([533527f](https://github.com/tschuba/time-drift/commit/533527f8677e263cd9b7167fecf6ed1715975463))
+
 ## [0.11.0](https://github.com/tschuba/time-drift/compare/v0.10.0...v0.11.0) (2026-11-20)
 
 
