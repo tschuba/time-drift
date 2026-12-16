@@ -4,9 +4,9 @@ import { setCookie } from "hono/cookie";
 import { raw } from "hono/html";
 import { Ico } from "../components/icons.js";
 import { ErrorPage, Layout } from "../components/layout.js";
-import { addBlock, deleteBlock, deleteDay, getDay, saveEntry, updateBlock, type BlockInput, type BlockRow } from "../db/queries.js";
+import { addBlock, deleteBlock, deleteDay, getDay, getTotalSaldo, saveEntry, updateBlock, type BlockInput, type BlockRow } from "../db/queries.js";
 import { dateLong, t, weekday as weekdayName } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, defaultTargetHours, formatBreak, formatHM, parseTimeInput } from "../lib/time.js";
+import {dailySaldo, dayActual, dayActualHours, defaultTargetHours, localDate, formatBreak, formatHM, parseTimeInput } from "../lib/time.js";
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 export const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
@@ -194,14 +194,57 @@ dayRoutes.post("/day/:date/block/:id/delete", async (c) => {
   return refresh(c);
 });
 
+const cls = (v: Decimal) => (v.gt(0) ? "text-success" : v.lt(0) ? "text-error" : "");
+const LiveDesc = ({ v }: { v: Decimal }) => (
+  <div class={`stat-desc ${cls(v)}`}>
+    <span class="animate-pulse">●</span> {formatHM(v, true)} {t("dash.live")}
+  </div>
+);
+
+/** The four stat tiles, shared by the dashboard and the full editor. `total` is the settled saldo up to this day. */
+export const DayStats = ({ date, blocks, target, total, now }: { date: string; blocks: BlockRow[]; target: Decimal; total: Decimal; now: Date }) => {
+  const live = date === localDate(now);
+  const inputs = blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours }));
+  // Running blocks count up to now on today, so the live lines move.
+  const actual = dayActual(inputs, live, now) ?? new Decimal(0);
+  const saldo = actual.minus(target);
+  // Settled values count closed blocks only; a day with just a running block stays out (like the total).
+  const isRunning = live && blocks.some((b) => !b.endTime);
+  const hasClosed = blocks.some((b) => b.endTime);
+  const closedSaldo = hasClosed ? dayActualHours(inputs.filter((b) => b.end))!.minus(target) : null;
+  const liveTotal = total.minus(closedSaldo ?? 0).plus(saldo);
+  const brk = blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0));
+  return (
+    <div class="stats bg-base-200 w-full mb-4">
+      <div class="stat">
+        <div class="stat-title">{t("dash.running")}</div>
+        <div class={`stat-value ${cls(total)}`}>{formatHM(total, true)}</div>
+        {isRunning && <LiveDesc v={liveTotal} />}
+      </div>
+      <div class="stat">
+        <div class="stat-title">{t("dash.todaySaldo")}</div>
+        <div class={`stat-value ${cls(closedSaldo ?? new Decimal(0))}`}>{closedSaldo ? formatHM(closedSaldo, true) : "—"}</div>
+        {isRunning && <LiveDesc v={saldo} />}
+      </div>
+      <div class="stat">
+        <div class="stat-title">{t("actual")}</div>
+        <div class="stat-value">{formatHM(actual)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">{t("dash.todayBreak")}</div>
+        <div class="stat-value">{formatBreak(brk)}</div>
+      </div>
+    </div>
+  );
+};
+
 dayRoutes.get("/day/:date", async (c) => {
   const date = c.req.param("date");
   if (!isDate(date)) return c.html(<ErrorPage message={t("err.date")} />, 400);
-  const day = await getDay(date);
+  const [day, total] = await Promise.all([getDay(date), getTotalSaldo(date)]);
   const target = day ? new Decimal(day.entry.targetHours) : defaultTargetHours(date);
   const blocks = day?.blocks ?? [];
-  const actual = day ? dayActualHours(blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours }))) : null;
-  const saldo = (actual ?? new Decimal(0)).minus(target);
+  const now = new Date();
   const returnTo = c.req.query("from") === "dashboard" ? "/" : `/month/${date.slice(0, 7)}`;
   const weekday = weekdayName(new Date(`${date}T00:00:00Z`).getUTCDay(), "long");
 
@@ -227,20 +270,7 @@ dayRoutes.get("/day/:date", async (c) => {
           </>
         )}
       </div>
-      <div class="stats bg-base-200 w-full mb-4">
-        <div class="stat">
-          <div class="stat-title">{t("actual")}</div>
-          <div class="stat-value">{formatHM(actual ?? new Decimal(0))}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-title">{t("saldo")}</div>
-          <div class={`stat-value ${saldo.gt(0) ? "text-success" : saldo.lt(0) ? "text-error" : ""}`}>{formatHM(saldo, true)}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-title">{t("dash.todayBreak")}</div>
-          <div class="stat-value">{formatBreak(blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0)))}</div>
-        </div>
-      </div>
+      <DayStats date={date} blocks={blocks} target={target} total={total} now={now} />
       <div class="card bg-base-200 p-4 space-y-4">
         <BlocksSection date={date} blocks={blocks} />
         <form method="post" action={`/day/${date}`} class="space-y-3">
