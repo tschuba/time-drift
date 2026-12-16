@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { Layout, SaldoBadge } from "../components/layout.js";
 import { getDay, getRange, getTotalSaldo } from "../db/queries.js";
 import { dateLong, dateShort, t, weekday } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, defaultTargetHours, formatBreak, formatHM } from "../lib/time.js";
+import {dailySaldo, dayActualHours, liveDayActualHours, defaultTargetHours, formatBreak, formatHM } from "../lib/time.js";
 import { Ico } from "../components/icons.js";
 import { BlocksSection, Lbl } from "./day.js";
 
@@ -31,8 +31,7 @@ dashboardRoutes.get("/", async (c) => {
   const blocks = todayDay?.blocks ?? [];
 
   // Running blocks count up to now, so the stat is live.
-  const nowT = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
-  const todayActual = dayActualHours(toBlocks({ blocks }).map((b) => ({ ...b, end: b.end ?? nowT })));
+  const todayActual = liveDayActualHours(toBlocks({ blocks }), now);
   const todaySaldo = (todayActual ?? new Decimal(0)).minus(target);
   // Settled values count closed blocks only; a day with just a running block stays out (like the total).
   const isRunning = blocks.some((b) => !b.endTime);

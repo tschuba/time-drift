@@ -30,6 +30,12 @@ export function dayActualHours(blocks: Block[]): Decimal | null {
   return total;
 }
 
+/** Like dayActualHours, but running blocks count up to `now` (only pass for today). */
+export function liveDayActualHours(blocks: Block[], now: Date = new Date()): Decimal | null {
+  const nowT = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+  return dayActualHours(blocks.map((b) => ({ ...b, end: b.end ?? nowT })));
+}
+
 export const dailySaldo = (actual: Decimal | null, target: Decimal.Value) => (actual ? actual.minus(target) : null);
 
 /** Sat/Sun 0, else 8. Takes "YYYY-MM-DD". */

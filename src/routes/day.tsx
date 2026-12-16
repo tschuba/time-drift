@@ -6,7 +6,7 @@ import { Ico } from "../components/icons.js";
 import { ErrorPage, Layout } from "../components/layout.js";
 import { addBlock, deleteBlock, deleteDay, getDay, saveEntry, updateBlock, type BlockInput, type BlockRow } from "../db/queries.js";
 import { dateLong, t, weekday as weekdayName } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, defaultTargetHours, formatBreak, formatHM, parseTimeInput } from "../lib/time.js";
+import {dailySaldo, dayActualHours, liveDayActualHours, defaultTargetHours, formatBreak, formatHM, parseTimeInput } from "../lib/time.js";
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 export const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
@@ -200,7 +200,11 @@ dayRoutes.get("/day/:date", async (c) => {
   const day = await getDay(date);
   const target = day ? new Decimal(day.entry.targetHours) : defaultTargetHours(date);
   const blocks = day?.blocks ?? [];
-  const actual = day ? dayActualHours(blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours }))) : null;
+  const now = new Date();
+  const isToday = date === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const blockInputs = blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours }));
+  // Today's running block counts up to now (like Home); other days need all blocks closed.
+  const actual = day ? (isToday ? liveDayActualHours(blockInputs, now) : dayActualHours(blockInputs)) : null;
   const saldo = (actual ?? new Decimal(0)).minus(target);
   const returnTo = c.req.query("from") === "dashboard" ? "/" : `/month/${date.slice(0, 7)}`;
   const weekday = weekdayName(new Date(`${date}T00:00:00Z`).getUTCDay(), "long");
