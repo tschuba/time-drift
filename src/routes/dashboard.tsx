@@ -3,18 +3,12 @@ import { Hono } from "hono";
 import { Layout, SaldoBadge } from "../components/layout.js";
 import { getDay, getRange, getTotalSaldo } from "../db/queries.js";
 import { dateLong, dateShort, t, weekday } from "../lib/i18n.js";
-import {dailySaldo, dayActual, dayActualHours, liveDayActualHours, defaultTargetHours, formatBreak, formatHM } from "../lib/time.js";
+import {dailySaldo, dayActual, defaultTargetHours, formatHM } from "../lib/time.js";
 import { Ico } from "../components/icons.js";
-import { BlocksSection, Lbl } from "./day.js";
+import { BlocksSection, DayStats, Lbl } from "./day.js";
 
 // Local calendar date (server TZ), not UTC.
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-const LiveDesc = ({ v }: { v: Decimal }) => (
-  <div class={`stat-desc ${v.gt(0) ? "text-success" : v.lt(0) ? "text-error" : ""}`}>
-    <span class="animate-pulse">●</span> {formatHM(v, true)} {t("dash.live")}
-  </div>
-);
 
 export const dashboardRoutes = new Hono();
 
@@ -30,40 +24,9 @@ dashboardRoutes.get("/", async (c) => {
   const target = todayDay ? new Decimal(todayDay.entry.targetHours) : defaultTargetHours(today);
   const blocks = todayDay?.blocks ?? [];
 
-  // Running blocks count up to now, so the stat is live.
-  const todayActual = liveDayActualHours(toBlocks({ blocks }), now);
-  const todaySaldo = (todayActual ?? new Decimal(0)).minus(target);
-  // Settled values count closed blocks only; a day with just a running block stays out (like the total).
-  const isRunning = blocks.some((b) => !b.endTime);
-  const closedActual = dayActualHours(toBlocks({ blocks: blocks.filter((b) => b.endTime) }).map((b) => ({ ...b })));
-  const hasClosed = blocks.some((b) => b.endTime);
-  const closedSaldo = hasClosed ? closedActual!.minus(target) : null;
-  const liveTotal = total.minus(closedSaldo ?? 0).plus(todaySaldo);
-  const todayBreak = blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0));
-  const cls = (v: Decimal) => (v.gt(0) ? "text-success" : v.lt(0) ? "text-error" : "");
-
   return c.html(
     <Layout title={t("nav.dashboard")} nav="/">
-      <div class="stats bg-base-200 w-full mb-4">
-        <div class="stat">
-          <div class="stat-title">{t("dash.running")}</div>
-          <div class={`stat-value ${total.gt(0) ? "text-success" : total.lt(0) ? "text-error" : ""}`}>{formatHM(total, true)}</div>
-          {isRunning && <LiveDesc v={liveTotal} />}
-        </div>
-        <div class="stat">
-          <div class="stat-title">{t("dash.todaySaldo")}</div>
-          <div class={`stat-value ${cls(closedSaldo ?? new Decimal(0))}`}>{closedSaldo ? formatHM(closedSaldo, true) : "—"}</div>
-          {isRunning && <LiveDesc v={todaySaldo} />}
-        </div>
-        <div class="stat">
-          <div class="stat-title">{t("actual")}</div>
-          <div class="stat-value">{formatHM(todayActual ?? new Decimal(0))}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-title">{t("dash.todayBreak")}</div>
-          <div class="stat-value">{formatBreak(todayBreak)}</div>
-        </div>
-      </div>
+      <DayStats date={today} blocks={blocks} target={target} total={total} now={now} />
 
       <div class="card bg-base-200 p-4 mb-4">
         <div class="flex flex-wrap justify-between gap-2 mb-2">
