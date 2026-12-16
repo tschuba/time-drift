@@ -36,6 +36,12 @@ export function liveDayActualHours(blocks: Block[], now: Date = new Date()): Dec
   return dayActualHours(blocks.map((b) => ({ ...b, end: b.end ?? nowT })));
 }
 
+/** Local calendar date "YYYY-MM-DD" (server TZ), not UTC. */
+export const localDate = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Day total; running blocks count up to now only when `live` (i.e. the day is today). */
+export const dayActual = (blocks: Block[], live: boolean, now: Date = new Date()) => (live ? liveDayActualHours(blocks, now) : dayActualHours(blocks));
+
 export const dailySaldo = (actual: Decimal | null, target: Decimal.Value) => (actual ? actual.minus(target) : null);
 
 /** Sat/Sun 0, else 8. Takes "YYYY-MM-DD". */

@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { Layout, SaldoBadge } from "../components/layout.js";
 import { getPage, getTotalSaldo } from "../db/queries.js";
 import { dateShort, t, weekday } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, formatHM } from "../lib/time.js";
+import {dailySaldo, dayActual, formatHM, localDate } from "../lib/time.js";
 
 const PAGE_SIZE = 50;
 const validDate = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) ? s : undefined);
@@ -75,7 +75,7 @@ historyRoutes.get("/history", async (c) => {
         <tbody>
           {days.map((d, i) => {
             const target = new Decimal(d.entry.targetHours);
-            const actual = dayActualHours(d.blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours })));
+            const actual = dayActual(d.blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours })), d.entry.date === localDate());
             const wd = new Date(`${d.entry.date}T00:00:00Z`).getUTCDay();
             return (
               <tr class={wd === 0 || wd === 6 ? "opacity-60" : ""}>

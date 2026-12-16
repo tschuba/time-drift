@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { Layout, SaldoBadge } from "../components/layout.js";
 import { getDay, getRange, getTotalSaldo } from "../db/queries.js";
 import { dateLong, dateShort, t, weekday } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, liveDayActualHours, defaultTargetHours, formatBreak, formatHM } from "../lib/time.js";
+import {dailySaldo, dayActual, dayActualHours, liveDayActualHours, defaultTargetHours, formatBreak, formatHM } from "../lib/time.js";
 import { Ico } from "../components/icons.js";
 import { BlocksSection, Lbl } from "./day.js";
 
@@ -92,7 +92,7 @@ dashboardRoutes.get("/", async (c) => {
             {days.map((date) => {
               const d = byDate.get(date);
               const t = d ? new Decimal(d.entry.targetHours) : defaultTargetHours(date);
-              const a = d ? dayActualHours(toBlocks(d)) : null;
+              const a = d ? dayActual(toBlocks(d), date === today, now) : null;
               const wd = new Date(`${date}T00:00:00Z`).getUTCDay();
               return (
                 <tr class={wd === 0 || wd === 6 ? "opacity-60" : ""}>

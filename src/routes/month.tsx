@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { ErrorPage, Layout, SaldoBadge } from "../components/layout.js";
 import { getRange } from "../db/queries.js";
 import { dec, monthYear, t, weekday } from "../lib/i18n.js";
-import {dailySaldo, dayActualHours, formatHM } from "../lib/time.js";
+import {dailySaldo, dayActual, formatHM, localDate } from "../lib/time.js";
 
 const label = monthYear;
 const ym = (y: number, m: number) => `${y}-${String(m).padStart(2, "0")}`;
@@ -27,13 +27,13 @@ monthRoutes.get("/month/:ym?", async (c) => {
     const wd = new Date(`${date}T00:00:00Z`).getUTCDay();
     const d = entries.get(date);
     const target = new Decimal(d?.entry.targetHours ?? 0);
-    const actual = d ? dayActualHours(d.blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours }))) : null;
+    const actual = d ? dayActual(d.blocks.map((b) => ({ start: b.startTime, end: b.endTime, breakHours: b.breakHours })), date === localDate()) : null;
     sumActual = sumActual.plus(actual ?? 0);
     sumTarget = sumTarget.plus(target);
     const blocks = (d?.blocks ?? []).map(
       (b) => `${b.startTime.slice(0, 5)}–${b.endTime?.slice(0, 5) ?? "…"}${new Decimal(b.breakHours).gt(0) ? ` (${t("month.brk", { h: dec(new Decimal(b.breakHours).toString()) })})` : ""}`,
     );
-    // Missing day: no target, no saldo (matches getTotalSaldo); running day: no saldo yet.
+    // Missing day: no target, no saldo (matches getTotalSaldo); today's running block counts live; other running days have no saldo yet.
     const saldo = d ? dailySaldo(actual, target) : null;
     const running = !!d?.blocks.some((b) => !b.endTime);
     const brk = (d?.blocks ?? []).reduce((a, b) => a.plus(b.breakHours), new Decimal(0));
