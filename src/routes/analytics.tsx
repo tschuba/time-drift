@@ -99,11 +99,11 @@ analyticsRoutes.get("/analytics", async (c) => {
           </div>
         ))}
       </div>
-      <div class="card bg-base-200 p-4 mb-4">
+      <div class="card bg-base-200 p-3 sm:p-4 mb-4">
         <h2 class="font-semibold mb-2">{t("an.trend")}</h2>
         <LineChart points={trend} />
       </div>
-      <div class="card bg-base-200 p-4 mb-4">
+      <div class="card bg-base-200 p-3 sm:p-4 mb-4">
         <h2 class="font-semibold mb-2">{t("an.monthly")}</h2>
         <div class="flex gap-4 text-xs mb-2">
           <span class="flex items-center gap-1"><i class="inline-block w-3 h-3 bg-primary" />{t("actual")}</span>
@@ -111,7 +111,7 @@ analyticsRoutes.get("/analytics", async (c) => {
         </div>
         <BarChart bars={[...monthly].sort().map(([label, v]) => ({ label: monthShort(label), ...v }))} />
       </div>
-      <div class="card bg-base-200 p-4 mb-4">
+      <div class="card bg-base-200 p-3 sm:p-4 mb-4">
         <h2 class="font-semibold mb-2">{t("an.intensity")} — {heatYear}</h2>
         <div id="heat" class="relative"><div class="overflow-x-auto"><div class="min-w-[640px]"><Heatmap year={heatYear} days={heat} /></div></div><div id="heat-tip" class="tooltip tooltip-open absolute pointer-events-none hidden" /></div>
         {/* Hover shows the tooltip, click pins it (click again/outside/Esc unpins); static script, text via data-tip. */}

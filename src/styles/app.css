@@ -44,3 +44,13 @@
 
 /* History filter actions: icon-only when they still fit in row 1 (672-796px) or when too narrow for text in row 2 (<340px). */
 @custom-variant icon-only (@media (min-width: 672px) and (max-width: 796px), (max-width: 339px));
+
+/* iOS Safari zooms into focused fields below 16px; keep inputs at 16px on touch devices (overrides utility sizes). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { font-size: 16px; }
+}
+
+/* Charts are drawn in a 720-unit viewBox; on phones they shrink to ~half, so scale the labels up to stay readable. */
+@media (max-width: 639px) {
+  svg.chart text { font-size: 20px; }
+}

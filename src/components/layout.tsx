@@ -17,7 +17,7 @@ export const Layout = ({ title, nav, children }: { title: string; nav?: string; 
   <html lang={lang()}>
     <head>
       <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
       {/* Apply a saved theme before first paint; without one, daisyUI follows prefers-color-scheme. */}
       <script dangerouslySetInnerHTML={{ __html: `try{var s=localStorage.getItem("theme");if(s)document.documentElement.dataset.theme=s}catch(e){}addEventListener("DOMContentLoaded",function(){var s="";try{s=localStorage.getItem("theme")||""}catch(e){}document.querySelectorAll("input[name=theme]").forEach(function(r){r.checked=r.value===s;r.onchange=function(){var d=document.documentElement;if(r.value)d.dataset.theme=r.value;else delete d.dataset.theme;try{r.value?localStorage.setItem("theme",r.value):localStorage.removeItem("theme")}catch(e){}document.getElementById("theme-pop").hidePopover()}})})` }} />
       <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
@@ -28,17 +28,15 @@ export const Layout = ({ title, nav, children }: { title: string; nav?: string; 
       <script src={HTMX} defer />
     </head>
     <body>
-      <nav class="navbar relative bg-base-200 px-4 flex-wrap sm:flex-nowrap gap-x-2 gap-y-0" aria-label={t("nav.label")}>
+      <nav class="navbar relative bg-base-200 px-4 gap-x-2" aria-label={t("nav.label")}>
         <a href="/" class="font-bold text-lg flex-1 whitespace-nowrap">Time Drift</a>
-        <button type="button" class="btn btn-ghost btn-xs sm:hidden order-2 text-base leading-none" aria-label={t("nav.label")} aria-controls="nav-links" aria-expanded="false"
-          onclick="var u=document.getElementById('nav-links');this.setAttribute('aria-expanded',u.classList.toggle('hidden')?'false':'true')"><svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
-        <ul id="nav-links" class="hidden sm:flex menu menu-vertical sm:menu-horizontal menu-lg sm:menu-md gap-0 sm:gap-1 absolute sm:static top-full inset-x-0 w-full z-10 bg-base-200 shadow-lg sm:shadow-none sm:w-auto sm:bg-transparent order-3 sm:order-2">
+        <ul id="nav-links" class="hidden sm:flex menu menu-horizontal menu-md gap-1 order-2">
           {[["/", t("nav.dashboard")], ["/month", t("nav.month")], ["/analytics", t("nav.analytics")], ["/history", t("nav.history")]].map(([href, text]) => (
             <li><a href={href} class={nav === href ? "menu-active" : ""} aria-current={nav === href ? "page" : undefined}>{text}</a></li>
           ))}
         </ul>
-        <div class="order-2 sm:order-3">
-          <button type="button" id="theme-btn" popovertarget="theme-pop" style="anchor-name:--theme" class="btn btn-ghost btn-sm" aria-label={t("settings.label")} title={t("settings.label")}>
+        <div class="order-3">
+          <button type="button" id="theme-btn" popovertarget="theme-pop" style="anchor-name:--theme" class="btn btn-ghost btn-md sm:btn-sm" aria-label={t("settings.label")} title={t("settings.label")}>
             <Ico c="icon-[tabler--adjustments-horizontal]" />
           </button>
           <div id="theme-pop" popover="auto" style="position-anchor:--theme" class="dropdown dropdown-end mt-1 p-3 bg-base-200 border border-base-300 rounded-box shadow-lg w-64 max-w-[calc(100vw-1rem)] flex-col gap-3">
@@ -62,12 +60,22 @@ export const Layout = ({ title, nav, children }: { title: string; nav?: string; 
           </div>
         </div>
       </nav>
-      <main class="max-w-4xl mx-auto p-4">{children}</main>
-      <footer class="text-center text-xs opacity-60 p-4">
+      <main class="max-w-4xl mx-auto p-3 sm:p-4">{children}</main>
+      <footer class="text-center text-xs opacity-60 p-4 pb-28 sm:pb-4">
         © {new Date().getFullYear()} <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/tschuba">tschuba</a> · <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/tschuba/time-drift/blob/main/LICENSE">AGPL-3.0</a> ·{" "}
         <a class="link" target="_blank" rel="noopener noreferrer" href={`https://github.com/tschuba/time-drift/releases/tag/v${VERSION}`}>v{VERSION}</a>
       </footer>
-      <div id="flash" class="toast toast-end" role="status" />
+      <nav class="fixed inset-x-0 bottom-0 z-20 sm:hidden px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pointer-events-none" aria-label={t("nav.label")}>
+       <div class="pointer-events-auto flex gap-1 p-1 rounded-2xl border border-base-300 bg-base-200/80 backdrop-blur-md shadow-lg">
+        {[["/", t("nav.dashboard"), "icon-[tabler--layout-dashboard]"], ["/month", t("nav.month"), "icon-[tabler--calendar-month]"], ["/analytics", t("nav.analytics"), "icon-[tabler--chart-bar]"], ["/history", t("nav.history"), "icon-[tabler--history]"]].map(([href, text, ic]) => (
+          <a href={href} class={`flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] transition-colors active:scale-95 ${nav === href ? "text-primary font-semibold" : "opacity-60"}`} aria-current={nav === href ? "page" : undefined}>
+            <span class={`rounded-full px-5 py-1 transition-colors ${nav === href ? "bg-primary/15" : ""}`}><span class={`${ic} size-6 block`} aria-hidden="true" /></span>
+            <span>{text}</span>
+          </a>
+        ))}
+       </div>
+      </nav>
+      <div id="flash" class="toast toast-end mb-24 sm:mb-0" role="status" />
       {/* PWA: service worker; an expired Authentik session makes htmx requests fail cross-origin, so reload to reach the login. */}
       <script dangerouslySetInnerHTML={{ __html: `if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");addEventListener("htmx:sendError",function(){location.reload()})` }} />
       {/* One-shot flash message set by POST handlers; static string, no user input. */}
