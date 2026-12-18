@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0](https://github.com/tschuba/time-drift/compare/v0.13.0...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* **dashboard:** replace 7-day table with calendar tiles ([#49](https://github.com/tschuba/time-drift/issues/49)) ([2ad1f36](https://github.com/tschuba/time-drift/commit/2ad1f36f6ac20ba3352c638a4023454e10545b93))
+* **ui:** mobile bottom navigation and compact layout ([#50](https://github.com/tschuba/time-drift/issues/50)) ([2f76432](https://github.com/tschuba/time-drift/commit/2f76432dabe2b3f0b177e1a06180ecffee4d950e))
+
+
+### Bug Fixes
+
+* show running block live in day editor, month, history and dashboard ([#47](https://github.com/tschuba/time-drift/issues/47)) ([5814075](https://github.com/tschuba/time-drift/commit/5814075a074b2d7b3f752be245dd03798365d1fb))
+
 ## [0.13.0](https://github.com/tschuba/time-drift/compare/v0.12.0...v0.13.0) (2026-12-12)
 
 
