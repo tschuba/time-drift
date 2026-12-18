@@ -43,7 +43,7 @@ const Timeline = ({ date, blocks }: { date: string; blocks: BlockRow[] }) => {
   const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => lo + i * step);
   return (
     <div class="mb-3">
-      <div class="relative h-14 rounded-box bg-base-300 overflow-hidden">
+      <div class="relative h-16 sm:h-14 rounded-box bg-base-300 overflow-hidden">
         {segs.map(({ b, s, e }) => {
           const end = e ?? (isToday ? Math.max(nowMin, s + 15) : hi);
           const m = Math.max(0, Math.round(end - s - Number(b.breakHours) * 60));
@@ -62,15 +62,15 @@ const Timeline = ({ date, blocks }: { date: string; blocks: BlockRow[] }) => {
           );
         })}
       </div>
-      <div class="relative h-5 text-xs opacity-60">
-        {ticks.map((m) => <span class="absolute -translate-x-1/2" style={`left:${pct(m)}%`}>{String((m / 60) % 24).padStart(2, "0")}</span>)}
+      <div class="relative h-5 text-[11px] sm:text-xs tabular-nums opacity-60">
+        {ticks.map((m, i) => <span class={`absolute ${i === 0 ? "" : i === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`} style={`left:${pct(m)}%`}>{String((m / 60) % 24).padStart(2, "0")}</span>)}
       </div>
     </div>
   );
 };
 
 // cq: reveal by editor width (container query) instead of viewport; 34rem = fields share one row, buttons wrap below; from 46rem everything fits on one row, so back to icon-only.
-export const Lbl = ({ children, cq, keep }: { children: string; cq?: boolean; keep?: boolean }) => <span class={cq ? `hidden @[34rem]:inline${keep ? "" : " @[46rem]:hidden"}` : "hidden sm:inline"}>{children}</span>;
+export const Lbl = ({ children, cq, keep }: { children: string; cq?: boolean; keep?: boolean }) => <span class={cq ? `hidden max-sm:inline @[34rem]:inline${keep ? "" : " @[46rem]:hidden"}` : "hidden sm:inline"}>{children}</span>;
 
 /** One editor under the bar: new block (no id) or the selected segment. */
 export const BlockEditor = ({ date, id, start = "", end = "", brk = "" }: { date: string; id?: string; start?: string; end?: string; brk?: string }) => (
@@ -78,30 +78,30 @@ export const BlockEditor = ({ date, id, start = "", end = "", brk = "" }: { date
     {/* Highlight the bar being edited; the style disappears with the form. */}
     {id && <style>{raw(`[data-block="${id}"]{box-shadow:inset 0 0 0 3px light-dark(#0e7490,#facc15),inset 0 0 0 5px var(--color-base-100)}`)}</style>}
     <div class="flex flex-wrap items-end gap-2">
-      <label class="floating-label flex-1 min-w-40">
+      <label class="floating-label flex-1 min-w-36">
         <span>{t("start")}</span>
         <div class="input input-md w-full relative">
-          <input class="grow min-w-0 pr-12" placeholder={t("start")} type="time" name="start" value={start} required />
-          <button type="button" class="btn btn-ghost btn-xs absolute right-9 top-1/2 -translate-y-1/2" onclick="this.form.start.value=new Date().toTimeString().slice(0,5);this.form.dispatchEvent(new Event('input'))">{t("now")}</button>
+          <input class="grow min-w-0 pr-12 max-sm:pr-16" placeholder={t("start")} type="time" name="start" value={start} required />
+          <button type="button" class="btn btn-ghost btn-xs max-sm:btn-sm absolute right-9 top-1/2 -translate-y-1/2" onclick="this.form.start.value=new Date().toTimeString().slice(0,5);this.form.dispatchEvent(new Event('input'))">{t("now")}</button>
         </div>
       </label>
-      <label class="floating-label flex-1 min-w-40">
+      <label class="floating-label flex-1 min-w-36">
         <span>{t("end")}</span>
         <div class="input input-md w-full relative">
-          <input class="grow min-w-0 pr-12" placeholder={t("end")} type="time" name="end" value={end} />
-          <button type="button" class="btn btn-ghost btn-xs absolute right-9 top-1/2 -translate-y-1/2" onclick="this.form.end.value=new Date().toTimeString().slice(0,5);this.form.dispatchEvent(new Event('input'))">{t("now")}</button>
+          <input class="grow min-w-0 pr-12 max-sm:pr-16" placeholder={t("end")} type="time" name="end" value={end} />
+          <button type="button" class="btn btn-ghost btn-xs max-sm:btn-sm absolute right-9 top-1/2 -translate-y-1/2" onclick="this.form.end.value=new Date().toTimeString().slice(0,5);this.form.dispatchEvent(new Event('input'))">{t("now")}</button>
         </div>
       </label>
       <label class="floating-label flex-1 min-w-52">
         <span>{t("breakH")}</span>
         <div class="input input-md w-full relative">
-          <input class="grow min-w-0 pr-28" type="time" name="brk" value={brk} placeholder={t("breakH")} />
+          <input class="grow min-w-0 pr-28 max-sm:pr-36" type="time" name="brk" value={brk} placeholder={t("breakH")} />
           <span class="absolute right-9 top-1/2 -translate-y-1/2 flex">
-            {[["00:30", "30m"], ["01:00", "1h"]].map(([v, l]) => <button type="button" class="btn btn-ghost btn-xs" onclick={`this.form.brk.value='${v}';this.form.dispatchEvent(new Event('input'))`}>{l}</button>)}
+            {[["00:30", "30m"], ["01:00", "1h"]].map(([v, l]) => <button type="button" class="btn btn-ghost btn-xs max-sm:btn-sm" onclick={`this.form.brk.value='${v}';this.form.dispatchEvent(new Event('input'))`}>{l}</button>)}
           </span>
         </div>
       </label>
-      <div class="flex gap-2 ml-auto">
+      <div class="flex gap-2 max-sm:gap-1 w-full sm:w-auto sm:ml-auto max-sm:[&>.btn]:flex-1 max-sm:[&>.btn]:min-w-0 max-sm:[&>.btn]:px-2">
         {id && <button type="button" class="btn btn-ghost btn-md text-error" hx-post={`/day/${date}/block/${id}/delete`} hx-confirm={t("day.confirmRemoveBlock")} hx-swap="none" aria-label={t("delete")} title={t("delete")}><Ico c="icon-[tabler--trash]" /><Lbl cq>{t("delete")}</Lbl></button>}
         {id && <button type="button" class="btn btn-ghost btn-md" hx-get={`/day/${date}/block-form`} {...target} aria-label={t("cancel")} title={t("cancel")}><Ico c="icon-[tabler--x]" /><Lbl cq>{t("cancel")}</Lbl></button>}
         {id && !end && <button type="button" data-stop class="btn btn-warning btn-md" onclick="this.form.end.value=new Date().toTimeString().slice(0,5);this.form.requestSubmit()" aria-label={t("day.stopBlock")} title={t("day.stopBlock")}><Ico c="icon-[tabler--clock-stop] animate-pulse motion-reduce:animate-none" /><Lbl cq>{t("day.stopBlock")}</Lbl></button>}
@@ -215,24 +215,24 @@ export const DayStats = ({ date, blocks, target, total, now }: { date: string; b
   const liveTotal = total.minus(closedSaldo ?? 0).plus(saldo);
   const brk = blocks.reduce((s, b) => s.plus(b.breakHours), new Decimal(0));
   return (
-    <div class="stats bg-base-200 w-full mb-4">
+    <div class="stats bg-base-200 w-full mb-4 max-sm:grid max-sm:grid-flow-row max-sm:grid-cols-2 max-sm:overflow-visible [&>.stat]:max-sm:border-0 [&>.stat:nth-child(n+3)]:max-sm:border-t [&>.stat:nth-child(n+3)]:max-sm:border-dashed [&>.stat:nth-child(n+3)]:max-sm:border-base-content/20">
       <div class="stat">
         <div class="stat-title">{t("dash.running")}</div>
-        <div class={`stat-value ${cls(total)}`}>{formatHM(total, true)}</div>
+        <div class={`stat-value text-2xl sm:text-3xl ${cls(total)}`}>{formatHM(total, true)}</div>
         {isRunning && <LiveDesc v={liveTotal} />}
       </div>
       <div class="stat">
         <div class="stat-title">{t("dash.todaySaldo")}</div>
-        <div class={`stat-value ${cls(closedSaldo ?? new Decimal(0))}`}>{closedSaldo ? formatHM(closedSaldo, true) : "—"}</div>
+        <div class={`stat-value text-2xl sm:text-3xl ${cls(closedSaldo ?? new Decimal(0))}`}>{closedSaldo ? formatHM(closedSaldo, true) : "—"}</div>
         {isRunning && <LiveDesc v={saldo} />}
       </div>
       <div class="stat">
         <div class="stat-title">{t("actual")}</div>
-        <div class="stat-value">{formatHM(actual)}</div>
+        <div class="stat-value text-2xl sm:text-3xl">{formatHM(actual)}</div>
       </div>
       <div class="stat">
         <div class="stat-title">{t("dash.todayBreak")}</div>
-        <div class="stat-value">{formatBreak(brk)}</div>
+        <div class="stat-value text-2xl sm:text-3xl">{formatBreak(brk)}</div>
       </div>
     </div>
   );

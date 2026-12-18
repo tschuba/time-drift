@@ -54,7 +54,7 @@ monthRoutes.get("/month/:ym?", async (c) => {
         <h1 class="text-xl font-bold">{label(year, month)}</h1>
         <a class="btn btn-md" href={`/month/${ym(...next)}`}><span class="hidden sm:inline">{label(...next)}</span> →</a>
       </div>
-      <div class="grid grid-cols-7 gap-1 mb-2 text-center text-sm">
+      <div class="grid grid-cols-7 gap-1 mb-2 text-center text-sm -mx-1 sm:mx-0">
         {[1, 2, 3, 4, 5, 6, 0].map((w) => <div class="text-xs opacity-60">{weekday(w, "short")}</div>)}
         {weeks.map((wk) => (
           <>
@@ -65,10 +65,10 @@ monthRoutes.get("/month/:ym?", async (c) => {
                 data-day={`${weekday(r.wd, "short")} ${r.date.slice(8)}`}
                 data-blocks={r.blocks.join("|")}
                 title={`${t("actual")} ${r.actual ? formatHM(r.actual) : "—"} · ${t("target")} ${formatHM(r.target)} · ${formatHM(r.brk)} ☕`}
-                class={`block rounded p-1 sm:p-2 border ${r.has ? (r.saldo?.isNegative() ? "bg-error/20 border-error" : r.saldo ? "bg-success/20 border-success" : "bg-warning/20 border-warning") : "border-base-300"} ${r.wd === 0 || r.wd === 6 ? "opacity-60" : ""} ${r.date === today ? "ring-2 ring-accent" : ""}`}
+                class={`block rounded px-0.5 py-1.5 sm:p-2 border ${r.has ? (r.saldo?.isNegative() ? "bg-error/20 border-error" : r.saldo ? "bg-success/20 border-success" : "bg-warning/20 border-warning") : "border-base-300"} ${r.wd === 0 || r.wd === 6 ? "opacity-60" : ""} ${r.date === today ? "ring-2 ring-accent" : ""}`}
               >
                 <div class="text-base font-bold mb-0.5">{Number(r.date.slice(8))}</div>
-                <div class="text-xs">{r.running && <span class="animate-pulse">▶ </span>}{r.saldo ? formatHM(r.saldo, true) : "\u00a0"}</div>
+                <div class="text-[10px] sm:text-xs tabular-nums whitespace-nowrap tracking-tighter sm:tracking-normal">{r.running && <span class="animate-pulse">▶ </span>}{r.saldo ? formatHM(r.saldo, true) : "\u00a0"}</div>
                 <div class="hidden sm:block text-xs opacity-70 h-4">{r.brk.gt(0) ? `☕ ${formatHM(r.brk)}` : ""}</div>
                 {r.target.gt(0) && (
                   <div class="h-1 mt-1 rounded bg-base-300 overflow-hidden">
