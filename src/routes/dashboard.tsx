@@ -1,8 +1,8 @@
 import Decimal from "decimal.js";
 import { Hono } from "hono";
-import { Layout, SaldoBadge } from "../components/layout.js";
+import { Layout } from "../components/layout.js";
 import { getDay, getRange, getTotalSaldo } from "../db/queries.js";
-import { dateLong, dateShort, t, weekday } from "../lib/i18n.js";
+import { dateLong, t, weekday } from "../lib/i18n.js";
 import {dailySaldo, dayActual, defaultTargetHours, formatHM } from "../lib/time.js";
 import { Ico } from "../components/icons.js";
 import { BlocksSection, DayStats, Lbl } from "./day.js";
@@ -49,25 +49,34 @@ dashboardRoutes.get("/", async (c) => {
 
       <div class="card bg-base-200 p-4">
         <h2 class="font-semibold mb-2">{t("dash.last7")}</h2>
-        <div class="overflow-x-auto"><table class="table table-xs sm:table-sm">
-          <thead><tr><th>{t("date")}</th><th class="text-right">{t("actual")}</th><th class="text-right">{t("target")}</th><th class="text-right">{t("saldo")}</th></tr></thead>
-          <tbody>
-            {days.map((date) => {
-              const d = byDate.get(date);
-              const t = d ? new Decimal(d.entry.targetHours) : defaultTargetHours(date);
-              const a = d ? dayActual(toBlocks(d), date === today, now) : null;
-              const wd = new Date(`${date}T00:00:00Z`).getUTCDay();
-              return (
-                <tr class={wd === 0 || wd === 6 ? "opacity-60" : ""}>
-                  <td class="whitespace-nowrap"><a class="link" href={`/day/${date}`}>{weekday(wd, "short")} {dateShort(date)}</a></td>
-                  <td class="text-right">{a ? formatHM(a) : "—"}</td>
-                  <td class="text-right">{formatHM(t)}</td>
-                  <td class="text-right">{d && dailySaldo(a, t) && <SaldoBadge value={dailySaldo(a, t)} />}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table></div>
+        <div class="grid grid-cols-7 gap-1 text-center text-sm">
+          {[...days].reverse().map((date) => {
+            const d = byDate.get(date);
+            const tgt = d ? new Decimal(d.entry.targetHours) : defaultTargetHours(date);
+            const act = d ? dayActual(toBlocks(d), date === today, now) : null;
+            const saldo = d ? dailySaldo(act, tgt) : null;
+            const wd = new Date(`${date}T00:00:00Z`).getUTCDay();
+            const brk = (d?.blocks ?? []).reduce((a, b) => a.plus(b.breakHours), new Decimal(0));
+            const running = !!d?.blocks.some((b) => !b.endTime);
+            return (
+              <a
+                href={`/day/${date}`}
+                title={`${t("actual")} ${act ? formatHM(act) : "—"} · ${t("target")} ${formatHM(tgt)} · ${formatHM(brk)} ☕`}
+                class={`block rounded p-1 sm:p-2 border ${d ? (saldo?.isNegative() ? "bg-[color-mix(in_oklab,var(--color-error)_14%,var(--color-base-100))] border-error" : saldo ? "bg-[color-mix(in_oklab,var(--color-success)_14%,var(--color-base-100))] border-success" : "bg-[color-mix(in_oklab,var(--color-warning)_16%,var(--color-base-100))] border-warning") : "bg-base-100 border-base-300"} ${wd === 0 || wd === 6 ? "opacity-60" : ""} ${date === today ? "ring-2 ring-accent" : ""}`}
+              >
+                <div class="text-xs opacity-60">{weekday(wd, "short")}</div>
+                <div class="text-base font-bold mb-0.5">{Number(date.slice(8))}</div>
+                <div class="text-xs">{running && <span class="animate-pulse">▶ </span>}{saldo ? formatHM(saldo, true) : "\u00a0"}</div>
+                <div class="hidden sm:block text-xs opacity-70 h-4">{brk.gt(0) ? `☕ ${formatHM(brk)}` : ""}</div>
+                {tgt.gt(0) && (
+                  <div class="h-1 mt-1 rounded bg-base-300 overflow-hidden">
+                    <div class={`h-full ${saldo && !saldo.isNegative() ? "bg-success" : "bg-primary"}`} style={`width:${Math.min(100, new Decimal(act ?? 0).div(tgt).times(100).toNumber())}%`} />
+                  </div>
+                )}
+              </a>
+            );
+          })}
+        </div>
       </div>
     </Layout>,
   );
