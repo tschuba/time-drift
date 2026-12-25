@@ -39,7 +39,13 @@ export const Layout = ({ title, nav, children }: { title: string; nav?: string; 
           <button type="button" id="theme-btn" popovertarget="theme-pop" style="anchor-name:--theme" class="btn btn-ghost btn-md sm:btn-sm" aria-label={t("settings.label")} title={t("settings.label")}>
             <Ico c="icon-[tabler--adjustments-horizontal]" />
           </button>
-          <div id="theme-pop" popover="auto" style="position-anchor:--theme" class="dropdown dropdown-end mt-1 p-3 bg-base-200 border border-base-300 rounded-box shadow-lg w-64 max-w-[calc(100vw-1rem)] flex-col gap-3">
+          <div id="theme-pop" popover="auto" style="position-anchor:--theme" class="dropdown dropdown-end mt-1 p-4 sm:p-3 bg-base-200 border border-base-300 rounded-box shadow-lg w-72 sm:w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto">
+           <div class="flex flex-col gap-5 sm:gap-3">
+            {/* Mobile only: version lives here because the footer is hidden below sm. */}
+            <div class="sm:hidden flex items-center justify-between">
+              <span class="font-bold">{t("settings.label")}</span>
+              <a class="badge badge-outline badge-sm gap-1 relative before:absolute before:-inset-2 active:scale-95 transition" target="_blank" rel="noopener noreferrer" href={`https://github.com/tschuba/time-drift/releases/tag/v${VERSION}`} aria-label={`Release notes v${VERSION}`}>v{VERSION}<Ico c="icon-[tabler--external-link]" /></a>
+            </div>
             <div class="text-xs font-semibold uppercase tracking-wide opacity-60">{t("theme.label")}</div>
             <div class="join w-full" role="radiogroup" aria-label={t("theme.label")}>
               {([["light", t("theme.light"), "icon-[tabler--sun]"], ["", t("theme.auto"), "icon-[tabler--device-desktop]"], ["dark", t("theme.dark"), "icon-[tabler--moon]"]]).map(([v, l, ic]) => (
@@ -50,18 +56,22 @@ export const Layout = ({ title, nav, children }: { title: string; nav?: string; 
                 </label>
               ))}
             </div>
-            <div class="divider my-0" />
+            <div class="divider my-0 max-sm:hidden" />
             <div class="text-xs font-semibold uppercase tracking-wide opacity-60">{t("lang.label")}</div>
             <div class="join w-full" role="group" aria-label={t("lang.label")}>
               {[["de", "Deutsch"], ["en", "English"]].map(([l, n]) => (
                 <a class={`btn btn-md join-item flex-1 ${l === lang() ? "btn-primary" : ""}`} href={`/lang/${l}?next=${encodeURIComponent(currentPath())}`} hreflang={l} aria-current={l === lang() ? "true" : undefined}>{n}</a>
               ))}
             </div>
+            <div class="sm:hidden -mx-4 -mb-4 min-h-11 flex items-center justify-center bg-base-300/50 text-[11px] opacity-80">
+              © {new Date().getFullYear()} <a class="link inline-block py-2.5 px-1" target="_blank" rel="noopener noreferrer" href="https://github.com/tschuba">tschuba</a> · <a class="link inline-block py-2.5 px-1" target="_blank" rel="noopener noreferrer" href="https://github.com/tschuba/time-drift/blob/main/LICENSE">AGPL-3.0</a>
+            </div>
+           </div>
           </div>
         </div>
       </nav>
-      <main class="max-w-4xl mx-auto p-3 sm:p-4">{children}</main>
-      <footer class="text-center text-xs opacity-60 p-4 pb-28 sm:pb-4">
+      <main class="max-w-4xl mx-auto p-3 pb-24 sm:p-4">{children}</main>
+      <footer class="hidden sm:block text-center text-xs opacity-60 p-4">
         © {new Date().getFullYear()} <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/tschuba">tschuba</a> · <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/tschuba/time-drift/blob/main/LICENSE">AGPL-3.0</a> ·{" "}
         <a class="link" target="_blank" rel="noopener noreferrer" href={`https://github.com/tschuba/time-drift/releases/tag/v${VERSION}`}>v{VERSION}</a>
       </footer>
