@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/tschuba/time-drift/compare/v0.14.0...v0.15.0) (2026-12-25)
+
+
+### Features
+
+* **ui:** move copyright, license and version into settings popover on mobile ([#51](https://github.com/tschuba/time-drift/issues/51)) ([23dedd6](https://github.com/tschuba/time-drift/commit/23dedd62fde5c7e787ee7f1e1b79d37c02d8a9d4))
+
 ## [0.14.0](https://github.com/tschuba/time-drift/compare/v0.13.0...v0.14.0) (2026-12-18)
 
 
